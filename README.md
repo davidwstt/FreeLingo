@@ -30,14 +30,9 @@ App pessoal pra aprender japonês de graça, no estilo Duolingo, sem corações 
 
 ## Nova versão (release)
 
-Crie e envie uma tag, ex:
+No GitHub: aba **Actions** → **Release** → **Run workflow** → digite a versão (ex: `v0.2.0`) → **Run workflow**.
 
-```
-git tag v0.2.0
-git push origin v0.2.0
-```
-
-O GitHub Actions monta o zip e publica a Release sozinho.
+O GitHub monta o zip e publica a Release sozinho. (Também funciona enviando uma tag `v*`.)
 
 ## Onde fica cada coisa
 

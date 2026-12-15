@@ -1,10 +1,17 @@
-# Cria uma Release com o app zipado sempre que uma tag v* é enviada (ex: v0.1.0)
+# Publica uma Release com o app zipado.
+# Jeito 1: GitHub → Actions → Release → Run workflow (escolha a versão).
+# Jeito 2: enviar uma tag v* (ex: git tag v0.2.0 && git push origin v0.2.0).
 name: Release
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Versão (ex: v0.1.0)'
+        required: true
+        default: 'v0.1.0'
 
 permissions:
   contents: write
@@ -12,15 +19,20 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      VERSAO: ${{ inputs.versao || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - name: Montar zip
         run: |
           mkdir -p dist/freelingo
           cp -r index.html manifest.webmanifest sw.js css js icons README.md dist/freelingo/
-          cd dist && zip -r "freelingo-${GITHUB_REF_NAME}.zip" freelingo
+          cd dist && zip -r "freelingo-${VERSAO}.zip" freelingo
       - name: Publicar release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.VERSAO }}
+          name: FreeLingo ${{ env.VERSAO }}
+          target_commitish: ${{ github.sha }}
           files: dist/freelingo-*.zip
           generate_release_notes: true
