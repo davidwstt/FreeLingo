@@ -1,0 +1,26 @@
+# Cria uma Release com o app zipado sempre que uma tag v* é enviada (ex: v0.1.0)
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar zip
+        run: |
+          mkdir -p dist/freelingo
+          cp -r index.html manifest.webmanifest sw.js css js icons README.md dist/freelingo/
+          cd dist && zip -r "freelingo-${GITHUB_REF_NAME}.zip" freelingo
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/freelingo-*.zip
+          generate_release_notes: true
